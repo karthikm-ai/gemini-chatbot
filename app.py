@@ -1,34 +1,64 @@
-from google import genai  
 
+from google import genai
 from settings import GEMINI_API_KEY
 
-def generate_resp(prompt):
-    client = genai.Client(api_key=GEMINI_API_KEY)
 
-    interaction = client.interactions.create(
-        model="gemini-3.5-flash-lite",
-        input= prompt
-    )
+# Initialize Gemini client
+client = genai.Client(api_key=GEMINI_API_KEY)
 
 
-    return interaction.output_text
+def generate_resp(prompt, chat_history):
+    """Generate a response using Gemini API."""
+
+    try:
+        interaction = client.interactions.create(
+            model="gemini-3.5-flash-lite",
+            input=prompt,
+            previous_interaction_id=chat_history
+        )
+
+        return (
+            interaction.output_text,
+            interaction.id
+        )
+
+    except Exception as e:
+        print("\nError communicating with Gemini API:", e)
+        return None, chat_history
+
 
 def main():
 
-    print("="*20)
-    print("Welcome to the karthik chatbot...")
-    print("="*20, "\n")
+    print("=" * 45)
+    print("       Welcome to Karthik's Chatbot")
+    print("=" * 45)
+    print("Type 'exit' to end the conversation.\n")
+
+    chat_history = None
 
     while True:
-        prompt = input("chatbot:")
 
-        resp = generate_resp(prompt)
-        print('karthik: ', resp) 
+        prompt = input("You: ").strip()
 
-        choice = input("Do you want to continue? (y/n): ").lower()
-        if choice == 'yes' or choice == 'y' or choice == 's':
-            print("We'll see you again!")
-            break 
+        # Check empty input
+        if not prompt:
+            print("Please enter a message.\n")
+            continue
+
+        # Exit chatbot
+        if prompt.lower() in ["exit", "quit", "bye"]:
+            print("\nKarthik's Chatbot: Goodbye! Have a nice day.")
+            break
+
+        # Generate AI response
+        response, chat_history = generate_resp(
+            prompt,
+            chat_history
+        )
+
+        if response:
+            print("\nKarthik's Chatbot:", response, "\n")
+
 
 if __name__ == "__main__":
     main()
